@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.npm/
+
+# Runtime isolated state & logs
+logs/
+database/*.db
+database/*.db-shm
+database/*.db-wal
+.env
+
+# Large dataset
+data/house-0.csv
+
+# Java / Maven build artifacts
+target/
+
+# OS files
+.DS_Store
+Thumbs.db

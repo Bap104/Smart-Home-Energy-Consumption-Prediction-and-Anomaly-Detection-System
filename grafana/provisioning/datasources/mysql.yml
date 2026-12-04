@@ -1,0 +1,14 @@
+apiVersion: 1
+
+datasources:
+  - name: MySQL-SmartHome
+    uid: smarthome-mysql
+    type: mysql
+    access: proxy
+    url: ${DB_HOST}:${DB_PORT}
+    user: ${DB_USER}
+    secureJsonData:
+      password: ${DB_PASSWORD}
+    jsonData:
+      database: ${DB_NAME}
+    isDefault: true

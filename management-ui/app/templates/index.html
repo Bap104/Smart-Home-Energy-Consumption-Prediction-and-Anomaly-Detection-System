@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cổng Quản Trị - Hệ Thống Năng Lượng Nhà Thông Minh</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --sidebar: #0f172a;
+      --card: #131e36;
+      --border: #233252;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --gray: #64748b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    aside {
+      width: 260px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+    .brand { padding: 6px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand h2 { margin: 0; font-size: 16px; color: var(--accent); }
+    .brand small { color: var(--muted); font-size: 12px; }
+    nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.08); color: var(--text); }
+    .nav-btn.active { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
+    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; font-size: 13px; color: var(--muted); }
+    .sidebar-footer a { color: var(--accent); text-decoration: none; display: block; margin: 6px 0; }
+    main { flex: 1; padding: 24px; overflow-x: auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: #0284c7; border-color: #0ea5e9; }
+    .btn-danger { background: #991b1b; border-color: #ef4444; }
+    .btn-warn { background: #92400e; border-color: #f59e0b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      margin-bottom: 18px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 15px; color: #f1f5f9; }
+    .status-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .st-active { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+    .st-starting { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .st-inactive { background: rgba(100,116,139,0.2); color: #cbd5e1; border: 1px solid rgba(100,116,139,0.4); }
+    .st-disconnected { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .st-error { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid #ef4444; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.6); }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    input, select {
+      background: #0a101d; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-size: 13px;
+    }
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+    .alert-info { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd; }
+    .alert-warn { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+    .alert-err { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; }
+    .alert-ok { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: #bbf7d0; }
+    .log-box {
+      background: #070b14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: Menlo, Consolas, monospace; font-size: 12px;
+      max-height: 440px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; line-height: 1.5;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .progress-bar { height: 10px; background: #0a101d; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #22c55e); transition: width 0.3s; }
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      nav { flex-direction: row; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <h2>Smart Home Energy</h2>
+      <small>Quản trị &amp; Giám sát Thời gian thực</small>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="switchTab('overview', this)">1. Tổng quan hệ thống</button>
+      <button class="nav-btn" onclick="switchTab('mysql', this)">2. Quản lý MySQL (7 bảng)</button>
+      <button class="nav-btn" onclick="switchTab('redis', this)">3. Quản lý Redis Cache</button>
+      <button class="nav-btn" onclick="switchTab('rabbitmq', this)">4. Quản lý RabbitMQ</button>
+      <button class="nav-btn" onclick="switchTab('sender', this)">5. Quản lý Sender</button>
+      <button class="nav-btn" onclick="switchTab('arima', this)">6. Quản lý ARIMA</button>
+      <button class="nav-btn" onclick="switchTab('anomaly', this)">7. Phát hiện Bất thường</button>
+      <button class="nav-btn" onclick="switchTab('logs', this)">8. Nhật ký &amp; Kiểm toán</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div>Tài khoản: <strong>{{ user }}</strong></div>
+      <a id="grafanaLink" href="http://localhost:{{ grafana_port }}" target="_blank" rel="noopener">Mở Grafana Dashboard ↗</a>
+      <a id="rmqLink" href="http://localhost:15672" target="_blank" rel="noopener">Mở RabbitMQ UI ↗</a>
+      <form method="post" action="/logout" style="margin-top:10px;">
+        <button class="btn" type="submit" style="width:100%;">Đăng xuất</button>
+      </form>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <h1 id="pageTitle">Tổng quan hệ thống</h1>
+      <div class="toolbar">
+        <span id="lastRefresh" style="font-size:12px;color:var(--muted);">Chưa cập nhật</span>
+        <button class="btn btn-primary" onclick="refreshCurrentTab()">Làm mới dữ liệu</button>
+      </div>
+    </header>
+    <div id="globalNotice"></div>
+
+    <!-- 1. OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div id="overviewGrid" class="grid"></div>
+      <div class="card">
+        <h3>Thông tin nhanh RabbitMQ Broker</h3>
+        <div id="overviewRmq" style="font-size:13px;color:var(--muted);">Đang tải...</div>
+      </div>
+    </section>
+
+    <!-- 2. MYSQL -->
+    <section id="tab-mysql" class="tab-panel">
+      <div class="card">
+        <h3>Trạng thái &amp; Thống kê 7 bảng MySQL</h3>
+        <div id="mysqlMeta" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></div>
+        <table>
+          <thead><tr><th>Tên bảng</th><th>Số lượng bản ghi</th><th>Thời gian cập nhật gần nhất</th></tr></thead>
+          <tbody id="mysqlTablesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Sai số MAE các mô hình (dữ liệu thực tế)</h3>
+        <div id="mysqlMae" style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px;"></div>
+      </div>
+      <div class="card">
+        <h3>So sánh kết quả dự đoán mới nhất (tương đương status.sh)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nhà</th><th>Slice</th><th>Thời điểm (UTC)</th><th>Thực tế (W)</th>
+              <th>DEBS 2014 (W)</th><th>Mangal (W)</th><th>Weight</th><th>ARIMA (W)</th>
+            </tr>
+          </thead>
+          <tbody id="mysqlCompareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. REDIS -->
+    <section id="tab-redis" class="tab-panel">
+      <div class="card">
+        <h3>Tổng quan Redis Cache</h3>
+        <div id="redisStats" class="grid"></div>
+        <div class="alert alert-info">
+          Để bảo toàn thuật toán dự đoán DEBS 2014 WA và Mangal WA+, cổng quản trị chỉ cho phép tra cứu an toàn và không cung cấp thao tác xóa/sửa key hàng loạt.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tra cứu key theo mẫu chuẩn (house/* hoặc plug/*)</h3>
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <input id="redisPattern" type="text" value="house/*" placeholder="Ví dụ: house/* hoặc plug/*" style="min-width:260px;">
+          <button class="btn btn-primary" onclick="loadRedis()">Tìm kiếm an toàn</button>
+        </div>
+        <table>
+          <thead><tr><th>Redis Key</th><th>Giá trị avg_load (W)</th></tr></thead>
+          <tbody id="redisKeysBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. RABBITMQ -->
+    <section id="tab-rabbitmq" class="tab-panel">
+      <div class="card">
+        <h3>Danh sách Queue &amp; Consumer</h3>
+        <table>
+          <thead><tr><th>Tên Queue</th><th>Durable</th><th>Consumers</th><th>Message chờ</th><th>Tổng Message</th><th>Trạng thái</th></tr></thead>
+          <tbody id="rmqQueuesBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Danh sách Exchange</h3>
+        <table>
+          <thead><tr><th>Tên Exchange</th><th>Loại (Type)</th><th>Durable</th></tr></thead>
+          <tbody id="rmqExchangesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. SENDER -->
+    <section id="tab-sender" class="tab-panel">
+      <div class="card">
+        <h3>Trạng thái &amp; Tiến độ phát dữ liệu (`house-0.csv`)</h3>
+        <div id="senderInfo" style="font-size:14px;line-height:1.8;"></div>
+        <div class="progress-bar"><div id="senderProgress" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="card">
+        <h3>Điều chỉnh tốc độ phát dữ liệu (`DEBS_SPEEDUP`)</h3>
+        <div class="alert alert-info">
+          Sender gốc đọc biến <code>DEBS_SPEEDUP</code> một lần khi khởi động tiến trình. Nếu Sender đang chạy, tốc độ mới chỉ có hiệu lực sau khi khởi động lại Sender.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <label for="speedupInput" style="font-size:13px;">Hệ số tốc độ (x):</label>
+          <input id="speedupInput" type="number" step="0.5" min="0" max="10000" style="width:140px;">
+          <button class="btn btn-primary" onclick="saveSpeedup()">Lưu cấu hình SPEEDUP</button>
+          <button id="restartSenderBtn" class="btn btn-warn" onclick="restartSender()">Khởi động lại Sender</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Reset Checkpoint về 0</h3>
+        <div class="alert alert-warn">
+          <strong>Cảnh báo an toàn:</strong> Thao tác reset checkpoint bị khóa khi Sender đang chạy để tránh xung đột đọc/ghi đồng thời. Khi reset về 0 và chạy lại từ đầu, Sender sẽ phát lại toàn bộ <code>house-0.csv</code> từ byte đầu tiên; dữ liệu lịch sử sẽ không bị xóa.
+        </div>
+        <button class="btn btn-danger" onclick="resetCheckpoint()">Reset Checkpoint về 0</button>
+      </div>
+    </section>
+
+    <!-- 6. ARIMA -->
+    <section id="tab-arima" class="tab-panel">
+      <div class="card">
+        <h3>Cấu hình tham số `arima_params` theo Mã nhà (0 – 39)</h3>
+        <div class="alert alert-info">
+          ARIMA Worker đọc cấu hình từ bảng <code>config</code> khi khởi tạo mô hình mới hoặc trong chu kỳ retrain mỗi 15 phút. Tham số hợp lệ gồm 3 số nguyên không âm <code>[p, d, q]</code>.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <label>Mã nhà (0-39): <input id="arimaHouseId" type="number" min="0" max="39" value="0" style="width:80px;"></label>
+          <label>p: <input id="arimaP" type="number" min="0" max="10" value="1" style="width:70px;"></label>
+          <label>d: <input id="arimaD" type="number" min="0" max="10" value="0" style="width:70px;"></label>
+          <label>q: <input id="arimaQ" type="number" min="0" max="10" value="1" style="width:70px;"></label>
+          <button class="btn btn-primary" onclick="saveArimaParam()">Lưu tham số ARIMA</button>
+        </div>
+        <table>
+          <thead><tr><th>Mã nhà (house_id)</th><th>Tham số [p, d, q]</th><th>Thao tác</th></tr></thead>
+          <tbody id="arimaTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. ANOMALY -->
+    <section id="tab-anomaly" class="tab-panel">
+      <div class="card">
+        <h3>Sự kiện bất thường (Đọc trực tiếp từ log Anomaly Detection)</h3>
+        <div class="alert alert-info">
+          Bảo toàn thiết kế gốc: Anomaly Detection duy trì cửa sổ trượt 3600 giây bằng hai heap <code>MedianContainer</code> và ghi sự kiện JSON khi tỷ lệ ổ cắm vượt <code>globalMedian</code> thay đổi.
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian ghi log</th><th>Mã nhà</th><th>Tỷ lệ mới (%)</th>
+              <th>Tỷ lệ cũ (%)</th><th>Số ổ cắm &gt; Global</th><th>Tổng ổ cắm</th><th>Timestamp dữ liệu</th>
+            </tr>
+          </thead>
+          <tbody id="anomalyEventsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Log xử lý thô gần nhất (`anomaly-detection.log`)</h3>
+        <div id="anomalyRawLog" class="log-box">Đang tải...</div>
+      </div>
+    </section>
+
+    <!-- 8. LOGS -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="card">
+        <h3>Nhật ký hoạt động, lỗi và kiểm toán quản trị</h3>
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <select id="logService" onchange="loadLogs()">
+            <option value="aggregator">Aggregator</option>
+            <option value="sender">Sender</option>
+            <option value="predictor">Predictor DEBS 2014</option>
+            <option value="predictor-mangal">Predictor Mangal</option>
+            <option value="arima-worker">ARIMA Worker</option>
+            <option value="anomaly-detection">Anomaly Detection</option>
+            <option value="management-audit">Nhật ký thao tác quản trị (Audit)</option>
+          </select>
+          <select id="logLevel" onchange="loadLogs()">
+            <option value="ALL">Tất cả mức log</option>
+            <option value="ERROR">Chỉ lỗi &amp; cảnh báo (ERROR/WARN)</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadLogs()">Tải lại log</button>
+        </div>
+        <div id="serviceLogBox" class="log-box">Đang tải...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentTab = 'overview';
+    const titles = {
+      overview: 'Tổng quan hệ thống',
+      mysql: 'Quản lý MySQL (7 bảng)',
+      redis: 'Quản lý Redis Cache',
+      rabbitmq: 'Quản lý RabbitMQ Message Broker',
+      sender: 'Quản lý Sender & Checkpoint',
+      arima: 'Quản lý tham số ARIMA',
+      anomaly: 'Theo dõi Phát hiện Bất thường',
+      logs: 'Nhật ký hoạt động & Kiểm toán'
+    };
+
+    // Match Grafana / RabbitMQ links dynamically to current browser hostname
+    document.getElementById('grafanaLink').href = `${window.location.protocol}//${window.location.hostname}:{{ grafana_port }}`;
+    document.getElementById('rmqLink').href = `${window.location.protocol}//${window.location.hostname}:15672`;
+
+    function notify(msg, type = 'ok') {
+      const cls = type === 'err' ? 'alert-err' : (type === 'warn' ? 'alert-warn' : 'alert-ok');
+      document.getElementById('globalNotice').innerHTML = `<div class="alert ${cls}">${escapeHtml(msg)}</div>`;
+    }
+
+    function escapeHtml(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function statusClass(status) {
+      if (status === 'Đang hoạt động') return 'st-active';
+      if (status === 'Đang khởi động') return 'st-starting';
+      if (status === 'Không hoạt động') return 'st-inactive';
+      if (status === 'Mất kết nối') return 'st-disconnected';
+      return 'st-error';
+    }
+
+    async function apiFetch(url, options = {}) {
+      const resp = await fetch(url, options);
+      if (resp.status === 401) {
+        window.location.href = '/login';
+        return null;
+      }
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.detail || `Lỗi HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = titles[tab] || tab;
+      refreshCurrentTab();
+    }
+
+    async function loadOverview() {
+      const data = await apiFetch('/api/overview');
+      if (!data) return;
+      document.getElementById('overviewGrid').innerHTML = data.components.map(c => `
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>${escapeHtml(c.name)}</strong>
+            <span class="status-pill ${statusClass(c.status)}">${escapeHtml(c.status)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);word-break:break-word;">${escapeHtml(c.detail)}</div>
+          ${c.consumers !== undefined && c.consumers !== null ? `<div style="font-size:12px;color:var(--accent);margin-top:6px;">Consumers đang kết nối: ${c.consumers}</div>` : ''}
+        </div>
+      `).join('');
+
+      const rmq = data.rabbitmq_overview || {};
+      document.getElementById('overviewRmq').innerHTML = rmq.connected
+        ? `Phiên bản RabbitMQ: <strong>${escapeHtml(rmq.version)}</strong> | Số queue: <strong>${rmq.object_totals?.queues ?? 0}</strong> | Message sẵn sàng: <strong>${rmq.queue_totals?.messages_ready ?? 0}</strong>`
+        : 'Không thể kết nối RabbitMQ Management API.';
+    }
+
+    async function loadMysql() {
+      const data = await apiFetch('/api/mysql');
+      if (!data) return;
+      document.getElementById('mysqlMeta').innerHTML = `Database: <strong>${escapeHtml(data.database)}</strong> (${escapeHtml(data.host)}:${data.port}) — Kết nối: <span class="status-pill st-active">Đang hoạt động</span>`;
+      document.getElementById('mysqlTablesBody').innerHTML = data.tables.map(t => `
+        <tr><td><code>${escapeHtml(t.table)}</code></td><td><strong>${t.row_count}</strong></td><td>${escapeHtml(t.last_updated || '—')}</td></tr>
+      `).join('');
+
+      const mae = data.mae || {};
+      document.getElementById('mysqlMae').innerHTML = `
+        <div>DEBS 2014 (WA): <strong>${mae.mae_debs2014 ?? 'Chưa đủ dữ liệu'}</strong> W</div>
+        <div>Mangal (WA+): <strong>${mae.mae_mangal ?? 'Chưa đủ dữ liệu'}</strong> W</div>
+        <div>ARIMA: <strong>${mae.mae_arima ?? 'Chưa đủ dữ liệu'}</strong> W</div>
+      `;
+
+      document.getElementById('mysqlCompareBody').innerHTML = data.comparisons.length
+        ? data.comparisons.map(r => `
+          <tr>
+            <td>${r.house_id}</td><td>${r.slice}</td><td>${escapeHtml(r.start_time)}</td>
+            <td><strong>${r.actual_load ?? '—'}</strong></td>
+            <td>${r.debs2014_pred ?? '—'}</td>
+            <td>${r.mangal_pred ?? '—'}</td>
+            <td>${r.mangal_weight ?? '—'}</td>
+            <td>${r.arima_pred ?? '—'}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" style="color:var(--muted);">Chưa có dữ liệu tổng hợp trong bảng house.</td></tr>';
+    }
+
+    async function loadRedis() {
+      const pat = document.getElementById('redisPattern').value || '*';
+      const data = await apiFetch(`/api/redis?pattern=${encodeURIComponent(pat)}&limit=80`);
+      if (!data) return;
+      document.getElementById('redisStats').innerHTML = `
+        <div class="card" style="margin-bottom:0;"><strong>Tổng số key</strong><div style="font-size:24px;margin-top:6px;">${data.total_keys}</div></div>
+        <div class="card" style="margin-bottom:0;"><strong>Key house/*</strong><div style="font-size:24px;margin-top:6px;">${data.house_keys}</div></div>
+        <div class="card" style="margin-bottom:0;"><strong>Key plug/*</strong><div style="font-size:24px;margin-top:6px;">${data.plug_keys}</div></div>
+        <div class="card" style="margin-bottom:0;"><strong>Bộ nhớ sử dụng</strong><div style="font-size:24px;margin-top:6px;">${escapeHtml(data.used_memory_human || '—')}</div></div>
+      `;
+      document.getElementById('redisKeysBody').innerHTML = data.keys.length
+        ? data.keys.map(k => `<tr><td><code>${escapeHtml(k.key)}</code></td><td>${escapeHtml(k.value)}</td></tr>`).join('')
+        : '<tr><td colspan="2" style="color:var(--muted);">Không tìm thấy key phù hợp.</td></tr>';
+    }
+
+    async function loadRabbitmq() {
+      const data = await apiFetch('/api/rabbitmq');
+      if (!data) return;
+      document.getElementById('rmqQueuesBody').innerHTML = data.queues.length
+        ? data.queues.map(q => `<tr><td><code>${escapeHtml(q.name)}</code></td><td>${q.durable ? 'Có' : 'Không'}</td><td>${q.consumers}</td><td>${q.messages_ready}</td><td>${q.messages}</td><td>${escapeHtml(q.state)}</td></tr>`).join('')
+        : '<tr><td colspan="6" style="color:var(--muted);">Chưa có queue nào.</td></tr>';
+      document.getElementById('rmqExchangesBody').innerHTML = data.exchanges.length
+        ? data.exchanges.map(e => `<tr><td><code>${escapeHtml(e.name)}</code></td><td>${escapeHtml(e.type)}</td><td>${e.durable ? 'Có' : 'Không'}</td></tr>`).join('')
+        : '<tr><td colspan="3" style="color:var(--muted);">Chưa có exchange tùy chỉnh.</td></tr>';
+    }
+
+    async function loadSender() {
+      const s = await apiFetch('/api/sender');
+      if (!s) return;
+      const stateBadge = s.running
+        ? '<span class="status-pill st-active">Đang phát dữ liệu</span>'
+        : (s.finished ? '<span class="status-pill st-inactive">Đã phát xong</span>' : '<span class="status-pill st-inactive">Không hoạt động</span>');
+      const speedupNote = s.restart_required
+        ? `<span style="color:#fbbf24;">(Đang chạy thực tế: ${s.active_speedup}x — Cần khởi động lại để áp dụng ${s.configured_speedup}x)</span>`
+        : `(Cấu hình: ${s.configured_speedup}x${s.running && s.active_speedup !== null ? `, Thực tế: ${s.active_speedup}x` : ''})`;
+
+      document.getElementById('senderInfo').innerHTML = `
+        <div>Trạng thái: ${stateBadge}</div>
+        <div>Checkpoint hiện tại (byte offset): <strong>${s.checkpoint}</strong> / ${s.file_size} bytes (<strong>${s.progress_pct}%</strong>)</div>
+        <div>Tốc độ phát dữ liệu: <strong>${s.configured_speedup}x</strong> ${speedupNote}</div>
+        <div>Tệp dữ liệu: <code>${escapeHtml(s.file_path)}</code> | Số bản ghi đã gửi (phiên gần nhất): <strong>${s.sent_count}</strong></div>
+      `;
+      document.getElementById('senderProgress').style.width = `${s.progress_pct}%`;
+      if (document.activeElement !== document.getElementById('speedupInput')) {
+        document.getElementById('speedupInput').value = s.configured_speedup;
+      }
+      document.getElementById('restartSenderBtn').style.display = s.docker_control_available ? 'inline-block' : 'none';
+    }
+
+    async function saveSpeedup() {
+      const val = parseFloat(document.getElementById('speedupInput').value);
+      if (Number.isNaN(val) || val < 0) {
+        notify('Giá trị DEBS_SPEEDUP không hợp lệ.', 'err');
+        return;
+      }
+      try {
+        const res = await apiFetch('/api/sender/speedup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ speedup: val })
+        });
+        notify(res.message, res.sender?.restart_required ? 'warn' : 'ok');
+        await loadSender();
+      } catch (e) { notify(e.message, 'err'); }
+    }
+
+    async function restartSender() {
+      if (!confirm('Xác nhận khởi động lại container Sender để áp dụng cấu hình SPEEDUP mới?')) return;
+      try {
+        const res = await apiFetch('/api/sender/restart', { method: 'POST' });
+        notify(res.message, 'ok');
+        setTimeout(loadSender, 1500);
+      } catch (e) { notify(e.message, 'err'); }
+    }
+
+    async function resetCheckpoint() {
+      if (!confirm('XÁC NHẬN LẦN 1: Bạn có chắc muốn reset checkpoint của Sender về 0 để đọc lại từ đầu house-0.csv?')) return;
+      if (!confirm('XÁC NHẬN LẦN 2: Dữ liệu lịch sử sẽ được giữ nguyên, dữ liệu đo lường sẽ được phát lại từ đầu. Tiếp tục?')) return;
+      try {
+        const res = await apiFetch('/api/sender/reset-checkpoint', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm: true })
+        });
+        notify(res.message, 'ok');
+        await loadSender();
+      } catch (e) { notify(e.message, 'err'); }
+    }
+
+    async function loadArima() {
+      const data = await apiFetch('/api/arima/params');
+      if (!data) return;
+      const entries = Object.entries(data.params || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+      document.getElementById('arimaTableBody').innerHTML = entries.map(([hid, ord]) => `
+        <tr>
+          <td>Nhà ${escapeHtml(hid)}</td>
+          <td><code>[${ord.join(', ')}]</code></td>
+          <td><button class="btn" onclick="fillArima(${hid}, ${ord[0]}, ${ord[1]}, ${ord[2]})">Chọn sửa</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function fillArima(hid, p, d, q) {
+      document.getElementById('arimaHouseId').value = hid;
+      document.getElementById('arimaP').value = p;
+      document.getElementById('arimaD').value = d;
+      document.getElementById('arimaQ').value = q;
+    }
+
+    async function saveArimaParam() {
+      const house_id = parseInt(document.getElementById('arimaHouseId').value, 10);
+      const p = parseInt(document.getElementById('arimaP').value, 10);
+      const d = parseInt(document.getElementById('arimaD').value, 10);
+      const q = parseInt(document.getElementById('arimaQ').value, 10);
+      if (!confirm(`Xác nhận cập nhật arima_params cho Nhà ${house_id} thành [${p}, ${d}, ${q}]?`)) return;
+      try {
+        const res = await apiFetch('/api/arima/params', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ house_id, order: [p, d, q], confirm: true })
+        });
+        notify(res.message, 'ok');
+        await loadArima();
+      } catch (e) { notify(e.message, 'err'); }
+    }
+
+    async function loadAnomaly() {
+      const data = await apiFetch('/api/anomalies?limit=100');
+      if (!data) return;
+      document.getElementById('anomalyEventsBody').innerHTML = data.events.length
+        ? data.events.map(e => `
+          <tr>
+            <td>${escapeHtml(e.logged_at)}</td>
+            <td>Nhà ${e.houseId}</td>
+            <td><strong>${e.percentage}%</strong></td>
+            <td>${e.oldPercentage !== null ? e.oldPercentage + '%' : '—'}</td>
+            <td>${e.cntPlugGreaterThanGlobal}</td>
+            <td>${e.cntPlugInHouse}</td>
+            <td>${escapeHtml(e.data_time || e.ts_stop)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" style="color:var(--muted);">Chưa ghi nhận sự kiện thay đổi bất thường nào trong log.</td></tr>';
+      document.getElementById('anomalyRawLog').textContent = data.raw_lines.length
+        ? data.raw_lines.join('\n')
+        : 'Chưa có log từ anomaly-detection.';
+    }
+
+    async function loadLogs() {
+      const svc = document.getElementById('logService').value;
+      const lvl = document.getElementById('logLevel').value;
+      const data = await apiFetch(`/api/logs?service=${encodeURIComponent(svc)}&level=${encodeURIComponent(lvl)}&limit=120`);
+      if (!data) return;
+      document.getElementById('serviceLogBox').textContent = data.lines.length
+        ? data.lines.join('\n')
+        : 'Chưa có dòng log phù hợp.';
+    }
+
+    async function refreshCurrentTab() {
+      try {
+        if (currentTab === 'overview') await loadOverview();
+        else if (currentTab === 'mysql') await loadMysql();
+        else if (currentTab === 'redis') await loadRedis();
+        else if (currentTab === 'rabbitmq') await loadRabbitmq();
+        else if (currentTab === 'sender') await loadSender();
+        else if (currentTab === 'arima') await loadArima();
+        else if (currentTab === 'anomaly') await loadAnomaly();
+        else if (currentTab === 'logs') await loadLogs();
+        document.getElementById('lastRefresh').textContent = 'Cập nhật lúc: ' + new Date().toLocaleTimeString('vi-VN');
+      } catch (e) {
+        notify(e.message, 'err');
+      }
+    }
+
+    refreshCurrentTab();
+    setInterval(() => {
+      if (['overview', 'sender', 'anomaly'].includes(currentTab)) {
+        refreshCurrentTab();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>

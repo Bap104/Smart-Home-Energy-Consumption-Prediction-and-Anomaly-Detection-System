@@ -1,0 +1,459 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Tổng quan hệ thống",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "description": "Tổng số cửa sổ thời gian 5 phút của toàn bộ ngôi nhà đã được Aggregator tổng hợp và lưu vào bảng house.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS 'Tổng số cửa sổ' FROM house;",
+          "refId": "A"
+        }
+      ],
+      "title": "Tổng số cửa sổ đã tổng hợp",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "description": "Công suất trung bình thực tế mới nhất của ngôi nhà được chọn.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "yellow", "value": 1000 },
+              { "color": "red", "value": 3000 }
+            ]
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT avg_load AS 'Công suất hiện tại' FROM house WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time DESC LIMIT 1;",
+          "refId": "A"
+        }
+      ],
+      "title": "Công suất thực tế hiện tại (Nhà $house_id)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "description": "Sai số tuyệt đối trung bình MAE = AVG(|thực tế - dự báo|) theo đúng quy tắc hệ thống gốc.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 200 },
+              { "color": "red", "value": 500 }
+            ]
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(AVG(ABS(h.avg_load - p.avg_load)), 2) AS 'MAE DEBS 2014' FROM house h JOIN house_pred_debs2014 p ON h.house_id = p.house_id AND h.window_size = p.window_size AND h.start_time = p.start_time WHERE h.house_id = $house_id AND h.window_size = $window_size;",
+          "refId": "A"
+        }
+      ],
+      "title": "Sai số MAE - DEBS 2014 (WA)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "description": "Sai số tuyệt đối trung bình MAE = AVG(|thực tế - dự báo|) của mô hình Mangal Adaptive WA+.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 200 },
+              { "color": "red", "value": 500 }
+            ]
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.0.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT ROUND(AVG(ABS(h.avg_load - p.avg_load)), 2) AS 'MAE Mangal' FROM house h JOIN house_pred_mangal p ON h.house_id = p.house_id AND h.window_size = p.window_size AND h.start_time = p.start_time WHERE h.house_id = $house_id AND h.window_size = $window_size;",
+          "refId": "A"
+        }
+      ],
+      "title": "Sai số MAE - Mangal (WA+)",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "title": "Giám sát công suất thực tế",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "description": "So sánh chuỗi thời gian công suất thực tế và giá trị dự báo từ 3 mô hình DEBS 2014 (WA), Mangal (WA+) và ARIMA.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": true
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
+          "unit": "watt"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Công suất thực tế" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "rgb(31, 120, 180)", "mode": "fixed" } },
+              { "id": "custom.lineWidth", "value": 3 }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "DEBS 2014 (WA)" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "rgb(255, 127, 0)", "mode": "fixed" } },
+              { "id": "custom.lineStyle", "value": { "dash": [5, 5], "fill": "dash" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Mangal (WA+)" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "rgb(51, 160, 44)", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "ARIMA" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "rgb(227, 26, 28)", "mode": "fixed" } }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 6 },
+      "id": 5,
+      "options": {
+        "legend": { "calcs": ["min", "max", "mean", "last"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Công suất thực tế' FROM house WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "Actual"
+        },
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'DEBS 2014 (WA)' FROM house_pred_debs2014 WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "DEBS2014"
+        },
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Mangal (WA+)' FROM house_pred_mangal WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "Mangal"
+        },
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'ARIMA' FROM house_pred_arima WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "ARIMA"
+        }
+      ],
+      "title": "So sánh công suất thực tế và các mô hình dự báo (Nhà $house_id, Cửa sổ $window_size phút)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 },
+      "id": 102,
+      "title": "Kết quả dự đoán DEBS 2014, Mangal và ARIMA",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "fieldConfig": { "defaults": { "unit": "watt" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 17 },
+      "id": 6,
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Thực tế' FROM house WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "A"
+        },
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Dự đoán DEBS 2014' FROM house_pred_debs2014 WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "B"
+        }
+      ],
+      "title": "Kết quả dự đoán DEBS 2014",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "fieldConfig": { "defaults": { "unit": "watt" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 17 },
+      "id": 7,
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Thực tế' FROM house WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "A"
+        },
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Dự đoán Mangal' FROM house_pred_mangal WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "B"
+        }
+      ],
+      "title": "Kết quả dự đoán Mangal",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "fieldConfig": { "defaults": { "unit": "watt" }, "overrides": [] },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 17 },
+      "id": 8,
+      "targets": [
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Thực tế' FROM house WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "A"
+        },
+        {
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS time, avg_load AS 'Dự đoán ARIMA' FROM house_pred_arima WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time ASC;",
+          "refId": "B"
+        }
+      ],
+      "title": "Kết quả dự đoán ARIMA",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 },
+      "id": 103,
+      "title": "So sánh độ chính xác mô hình",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "description": "Bảng tổng hợp sai số tuyệt đối trung bình (MAE) của cả 3 mô hình trên các slice có cả dữ liệu thực tế và dự báo.",
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 5, "w": 24, "x": 0, "y": 25 },
+      "id": 9,
+      "targets": [
+        {
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT 'DEBS 2014 (WA)' AS 'Mô hình', COUNT(*) AS 'Số điểm đối chiếu', ROUND(AVG(ABS(h.avg_load - p.avg_load)), 2) AS 'Sai số MAE (W)' FROM house h JOIN house_pred_debs2014 p ON h.house_id = p.house_id AND h.window_size = p.window_size AND h.start_time = p.start_time WHERE h.house_id = $house_id AND h.window_size = $window_size UNION ALL SELECT 'Mangal (WA+)' AS 'Mô hình', COUNT(*) AS 'Số điểm đối chiếu', ROUND(AVG(ABS(h.avg_load - p.avg_load)), 2) AS 'Sai số MAE (W)' FROM house h JOIN house_pred_mangal p ON h.house_id = p.house_id AND h.window_size = p.window_size AND h.start_time = p.start_time WHERE h.house_id = $house_id AND h.window_size = $window_size UNION ALL SELECT 'ARIMA' AS 'Mô hình', COUNT(*) AS 'Số điểm đối chiếu', ROUND(AVG(ABS(h.avg_load - p.avg_load)), 2) AS 'Sai số MAE (W)' FROM house h JOIN house_pred_arima p ON h.house_id = p.house_id AND h.window_size = p.window_size AND h.start_time = p.start_time WHERE h.house_id = $house_id AND h.window_size = $window_size;",
+          "refId": "A"
+        }
+      ],
+      "title": "Bảng so sánh sai số MAE giữa các mô hình (Nhà $house_id)",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 },
+      "id": 104,
+      "title": "Chi tiết công suất từng ổ cắm",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "mysql", "uid": "smarthome-mysql" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "align": "auto", "cellOptions": { "type": "auto" }, "inspect": false },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 31 },
+      "id": 10,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT start_time AS 'Thời điểm', household_id AS 'Mã hộ gia đình', plug_id AS 'Mã ổ cắm', ROUND(avg_load, 2) AS 'Công suất TB (W)', updated_at AS 'Cập nhật lúc' FROM plug WHERE house_id = $house_id AND window_size = $window_size ORDER BY start_time DESC, household_id, plug_id LIMIT 100;",
+          "refId": "A"
+        }
+      ],
+      "title": "Chi tiết công suất từng ổ cắm (Nhà $house_id)",
+      "type": "table"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["smart-home", "debs2014", "tieng-viet"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "0", "value": "0" },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Mã nhà",
+        "multi": false,
+        "name": "house_id",
+        "options": [{ "selected": true, "text": "0", "value": "0" }],
+        "query": "SELECT DISTINCT house_id FROM house ORDER BY house_id;",
+        "refresh": 2,
+        "type": "query",
+        "datasource": { "type": "mysql", "uid": "smarthome-mysql" }
+      },
+      {
+        "current": { "selected": true, "text": "5", "value": "5" },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Kích thước cửa sổ (phút)",
+        "multi": false,
+        "name": "window_size",
+        "options": [
+          { "selected": true, "text": "5", "value": "5" },
+          { "selected": false, "text": "1", "value": "1" },
+          { "selected": false, "text": "2", "value": "2" },
+          { "selected": false, "text": "15", "value": "15" },
+          { "selected": false, "text": "60", "value": "60" }
+        ],
+        "query": "5, 1, 2, 15, 60",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["1s", "5s", "10s", "30s", "1m"] },
+  "timezone": "browser",
+  "title": "Hệ Thống Năng Lượng Nhà Thông Minh – Giám Sát & Dự Báo",
+  "uid": "smarthome-energy-vi",
+  "version": 1
+}
